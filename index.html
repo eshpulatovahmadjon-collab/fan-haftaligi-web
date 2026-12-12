@@ -1,0 +1,2428 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fan haftaligi — Ingliz tili</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .card-surface {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 26px -14px rgba(15, 23, 42, 0.09);
+      border-radius: 1.25rem;
+    }
+
+    .ui-btn {
+      transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .ui-btn:active {
+      transform: scale(0.98);
+    }
+
+    .grade-pill.active {
+      background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+      color: #ffffff;
+      border-color: #4338ca;
+      box-shadow: 0 8px 20px -6px rgba(67, 56, 202, 0.45);
+    }
+
+    @media (max-width: 1023px) {
+      .mobile-nav-pad {
+        padding-bottom: 5.5rem;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <!-- Xabar / Bildirishnoma qutisi (alert o'rniga) -->
+  <div id="toastBanner" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-[26rem] z-50 hidden">
+    <div id="toastInner" class="flex items-start gap-3 rounded-2xl px-4 py-3 text-sm font-medium shadow-xl border bg-slate-900 text-white border-slate-800">
+      <span id="toastIcon" class="mt-0.5 text-base font-bold">✓</span>
+      <p id="toastText" class="flex-1 leading-snug"></p>
+      <button type="button" onclick="hideToast()" aria-label="Yopish" class="text-slate-400 hover:text-white px-1">✕</button>
+    </div>
+  </div>
+
+  <!-- Tasdiqlash modali (confirm o'rniga) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/55 backdrop-blur-xs p-4">
+    <div class="card-surface max-w-md w-full p-6 space-y-4">
+      <h3 id="confirmTitle" class="text-lg font-bold text-slate-900">Tasdiqlash</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeConfirmModal(false)" class="ui-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+          Bekor qilish
+        </button>
+        <button type="button" id="confirmOkBtn" onclick="closeConfirmModal(true)" class="ui-btn px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700">
+          Tasdiqlash
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Yuqori Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-sm tracking-tight shrink-0 shadow-sm">
+          FH
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">
+              Fan haftaligi
+            </h1>
+            <span id="headerSubjectBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/80 truncate">
+              Ingliz tili
+            </span>
+          </div>
+          <p id="tashkentClockSub" class="text-[11px] sm:text-xs text-slate-500 truncate">
+            Toshkent vaqti (UTC+5) yuklanmoqda...
+          </p>
+        </div>
+      </div>
+
+      <!-- Noutbuk / Desktop navigatsiya -->
+      <nav id="desktopNav" class="hidden lg:flex items-center gap-1.5">
+        <!-- JS orqali foydalanuvchi yoki admin roliga mos to'ldiriladi -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- Asosiy Konteyner -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 mobile-nav-pad">
+    <!-- Test / Demo muhit boshqaruv paneli (Telegram WebApp tashqarisida sinash uchun) -->
+    <div class="mb-5 rounded-2xl bg-slate-900 text-slate-100 px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="px-2 py-0.5 rounded-md bg-indigo-500/25 text-indigo-200 font-semibold border border-indigo-400/30">
+          Sinov / Demo muhit
+        </span>
+        <span class="text-slate-300">
+          Joriy sessiya: <strong id="sessionIdentityLabel" class="text-white">@axmadjohn_x</strong>
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="inline-flex items-center gap-1.5 text-slate-300">
+          <span>Akkaunt:</span>
+          <select id="demoSessionSelect" onchange="switchDemoSession(this.value)" class="rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1 text-xs font-semibold text-white focus:outline-none">
+            <option value="@axmadjohn_x">Admin (@axmadjohn_x)</option>
+            <option value="student_1">O‘quvchi 1 (+998 90 111 22 33 • 9-sinf)</option>
+            <option value="student_2">O‘quvchi 2 (+998 91 222 33 44 • 9-sinf)</option>
+            <option value="unregistered_new">Yangi o‘quvchi (Ro‘yxatdan o‘tmagan)</option>
+          </select>
+        </label>
+
+        <button type="button" onclick="toggleTimeOverride()" id="timeSimBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-semibold text-amber-300 transition">
+          🕒 Vaqt: Tabiiy (UTC+5)
+        </button>
+
+        <button type="button" onclick="openBackendModal()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-semibold text-white transition">
+          🐍 Bot &amp; Backend (Python)
+        </button>
+      </div>
+    </div>
+
+    <!-- Vaqt simulyatsiyasi paneli (faqat sinash uchun yashirin/ochiq) -->
+    <div id="timeSimBar" class="hidden mb-5 rounded-2xl bg-amber-50 border border-amber-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
+      <div>
+        <p class="font-bold text-amber-950">Toshkent vaqti sinov rejimi (Shon-sharaf taxtasi jadvalini tekshirish uchun)</p>
+        <p class="text-amber-800 mt-0.5">Juma 13:00 dan Dushanba 00:00 gacha reyting ochiq; boshqa payt "Natijalar juma kuni e'lon qilinadi".</p>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" onclick="setSimulatedTimeMode('natural')" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 font-semibold text-amber-950">Tabiiy vaqt</button>
+        <button type="button" onclick="setSimulatedTimeMode('fri_1300')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 font-semibold text-white">Juma 13:30 (Ochiq)</button>
+        <button type="button" onclick="setSimulatedTimeMode('fri_1500')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 font-semibold text-white">Juma 15:00 (Ovoz kuni)</button>
+        <button type="button" onclick="setSimulatedTimeMode('mon_0000')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 font-semibold text-white">Dushanba 00:05 (Yopiq)</button>
+      </div>
+    </div>
+
+    <!-- ==================== 1. O'QUVCHI: RO'YXATDAN O'TISH (BOT SIMULYATORI) ==================== -->
+    <section id="registrationSection" class="hidden max-w-xl mx-auto">
+      <div class="card-surface p-6 sm:p-8 space-y-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+          <span>Telegram Bot • Bir martalik ro‘yxat</span>
+        </div>
+
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Ro‘yxatdan o‘tish</h2>
+          <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+            Ota-ona akkauntidan qatnashilganda boshqa ism ketib qolmasligi uchun <strong>telefon raqamini ulashing</strong>, <strong>To‘liq ism-familiyani</strong> va <strong>sinfni (7–11)</strong> kiriting. Ma’lumot bir marta saqlanadi va Web App’da qayta so‘ralmaydi.
+          </p>
+        </div>
+
+        <form onsubmit="handleBotRegistration(event)" class="space-y-4">
+          <!-- Raqamni ulash tugmasi -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              1. Telefon raqami (Raqamni ulash)
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                type="tel"
+                id="regPhoneInput"
+                required
+                placeholder="+998 90 123 45 67"
+                class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <button
+                type="button"
+                onclick="shareTelegramContactSim()"
+                class="ui-btn px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold shrink-0"
+              >
+                📱 Raqamni ulash
+              </button>
+            </div>
+          </div>
+
+          <!-- To'liq ism-familiya -->
+          <div>
+            <label for="regFullNameInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              2. ISM familiyani TO‘LIQ va TO‘G‘RI kiriting
+            </label>
+            <input
+              type="text"
+              id="regFullNameInput"
+              required
+              minlength="4"
+              placeholder="Masalan: Azizbek Karimov"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <p class="text-[11px] text-amber-700 mt-1">
+              Diqqat: Ism-familiya keyinchalik o‘quvchi tomonidan o‘zgartirilmaydi. Xato kiritilsa faqat admin to‘g‘rilaydi.
+            </p>
+          </div>
+
+          <!-- Sinf tanlash (7-11) -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              3. Sinfingizni tanlang (7–11)
+            </label>
+            <div id="regGradeButtons" class="grid grid-cols-5 gap-2">
+              <!-- JS orqali 7..11 -->
+            </div>
+            <input type="hidden" id="regGradeValue" value="" />
+          </div>
+
+          <button type="submit" class="ui-btn w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm">
+            Ro‘yxatdan o‘tish va saqlash
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== 2. O'QUVCHI: TEST BO'LIMI ==================== -->
+    <section id="studentTestSection" class="hidden space-y-5">
+      <!-- Yuqori ma'lumot kartasi -->
+      <div class="card-surface p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="testSubjectTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900">Ingliz tili</span>
+              <span id="testGradeBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                9-sinf
+              </span>
+            </div>
+            <p id="testMetaSummary" class="text-xs sm:text-sm text-slate-600 mt-1.5">
+              Savollar soni: 0 ta • Vaqt: 0 daqiqa • Deadline: belgilanmagan
+            </p>
+          </div>
+
+          <!-- Taymer (test davom etganda ko'rinadi) -->
+          <div id="activeTimerBox" class="hidden items-center justify-between lg:justify-end gap-3 bg-slate-900 text-white px-4 py-3 rounded-2xl">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Qolgan vaqt</div>
+              <div id="countdownDisplay" class="text-xl sm:text-2xl font-extrabold tabular-nums tracking-tight text-emerald-400">
+                00:00
+              </div>
+            </div>
+            <button type="button" onclick="finishStudentTest('manual_submit')" class="ui-btn px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">
+              Yakunlash
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Test holati: Boshlash, Jarayon, yoki Natija -->
+      <div id="testDynamicBody" class="card-surface p-5 sm:p-7">
+        <!-- JS orqali render qilinadi -->
+      </div>
+    </section>
+
+    <!-- ==================== 3. O'QUVCHI: SHON-SHARAF TAXTASI ==================== -->
+    <section id="leaderboardSection" class="hidden space-y-5">
+      <div class="card-surface p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Reyting jadvali</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Shon-sharaf taxtasi</h2>
+          </div>
+          <span id="boardScheduleStatusPill" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+            Jadval tekshirilmoqda
+          </span>
+        </div>
+
+        <!-- Faqat Shon-sharaf taxtasiga kirilganda qaysi sinf (7-11) natijasi ko'rilishi so'raladi -->
+        <div class="mt-4">
+          <p class="text-sm font-semibold text-slate-800 mb-2.5">
+            Qaysi sinf natijasini ko‘rmoqchisiz? Sinfni tanlang:
+          </p>
+          <div id="boardGradeButtons" class="grid grid-cols-5 gap-2 sm:gap-3 max-w-xl">
+            <!-- JS orqali 7..11 tugmalar -->
+          </div>
+        </div>
+      </div>
+
+      <div id="leaderboardBody" class="card-surface p-5 sm:p-7">
+        <!-- JS orqali tanlangan sinf natijalari yoki juma kungi xabar chiqadi -->
+      </div>
+    </section>
+
+    <!-- ==================== 4. O'QUVCHI: PROFIL ==================== -->
+    <section id="profileSection" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-5 card-surface p-6 space-y-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl font-extrabold shrink-0">
+              <span id="profileInitials">ST</span>
+            </div>
+            <div class="min-w-0">
+              <h2 id="profileFullName" class="text-lg sm:text-xl font-extrabold text-slate-900 truncate">—</h2>
+              <p id="profilePhone" class="text-xs sm:text-sm text-slate-500 truncate">—</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+              <div class="text-xs text-slate-500 font-medium">Sinf</div>
+              <div id="profileGrade" class="text-lg font-extrabold text-slate-900 mt-0.5">—</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/80">
+              <div class="text-xs text-amber-800 font-semibold">Chempionlik</div>
+              <div id="profileChampionCount" class="text-lg font-extrabold text-amber-950 mt-0.5">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 card-surface p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Qatnashgan haftalar va fanlar tarixi</h3>
+            <span id="profileHistoryCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+              0 ta
+            </span>
+          </div>
+          <div id="profileHistoryList" class="space-y-2.5">
+            <!-- JS orqali tarix chiqadi -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. ADMIN PANEL (FAQAT @axmadjohn_x UCHUN) ==================== -->
+    <section id="adminSection" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Admin boshqaruv paneli (@axmadjohn_x)</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Fan haftaligi boshqaruvi</h2>
+        </div>
+
+        <button type="button" onclick="startNewWeekFlow()" class="ui-btn px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm self-start sm:self-auto">
+          🔄 Yangi hafta boshlash
+        </button>
+      </div>
+
+      <!-- Haftalik fan + Sinf sozlamalari (7-11) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Haftalik fan nomi -->
+          <div class="card-surface p-5 sm:p-6 space-y-3">
+            <h3 class="text-base font-bold text-slate-900">Haftalik fan nomi</h3>
+            <form onsubmit="handleSaveSubjectName(event)" class="flex gap-2">
+              <input
+                type="text"
+                id="adminSubjectInput"
+                required
+                class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <button type="submit" class="ui-btn px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shrink-0">
+                Saqlash
+              </button>
+            </form>
+          </div>
+
+          <!-- Sinf bo'yicha vaqt limiti, savollar soni va deadline -->
+          <div class="card-surface p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-slate-900">Sinf sozlamalari (Vaqt &amp; Deadline)</h3>
+              <select id="adminConfigGradeSelect" onchange="renderAdminGradeConfigForm()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900">
+                <option value="7">7-sinf</option>
+                <option value="8">8-sinf</option>
+                <option value="9">9-sinf</option>
+                <option value="10">10-sinf</option>
+                <option value="11">11-sinf</option>
+              </select>
+            </div>
+
+            <form onsubmit="handleSaveGradeConfig(event)" class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="cfgQuestionCount" class="block text-xs font-semibold text-slate-600 mb-1">Testdagi savollar soni</label>
+                  <input type="number" id="cfgQuestionCount" min="1" max="100" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold" />
+                </div>
+                <div>
+                  <label for="cfgDurationMinutes" class="block text-xs font-semibold text-slate-600 mb-1">Vaqt limiti (daqiqa)</label>
+                  <input type="number" id="cfgDurationMinutes" min="1" max="180" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold" />
+                </div>
+              </div>
+
+              <div>
+                <label for="cfgDeadlineInput" class="block text-xs font-semibold text-slate-600 mb-1">Deadline (Toshkent vaqti, UTC+5)</label>
+                <input type="datetime-local" id="cfgDeadlineInput" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium" />
+              </div>
+
+              <button type="submit" class="ui-btn w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+                Sinf sozlamasini saqlash
+              </button>
+            </form>
+          </div>
+
+          <!-- Juma 15:00 Anonim ovoz berish (Bot) -->
+          <div class="card-surface p-5 sm:p-6 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-slate-900">Juma 15:00 Anonim ovoz berish</h3>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">Faqat adminga</span>
+            </div>
+
+            <form onsubmit="handleSendAnonymousPoll(event)" class="space-y-3">
+              <div>
+                <label for="pollQuestionInput" class="block text-xs font-semibold text-slate-600 mb-1">Savol matni</label>
+                <input type="text" id="pollQuestionInput" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label for="pollOptionsInput" class="block text-xs font-semibold text-slate-600 mb-1">Fan variantlari (vergul bilan ajrating)</label>
+                <input type="text" id="pollOptionsInput" required placeholder="Matematika, Fizika, Tarix, Informatika" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+              </div>
+              <button type="submit" class="ui-btn w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
+                📤 Barcha foydalanuvchilarga yuborish
+              </button>
+            </form>
+
+            <div id="adminPollResultsBox" class="pt-3 border-t border-slate-100 space-y-2">
+              <!-- JS orqali anonim ovoz natijalari -->
+            </div>
+          </div>
+        </div>
+
+        <!-- O'ng ustun: Savol kiritish (Bitta-bitta + Birdaniga nusxalab yuklash) va O'quvchilar ro'yxati -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Savollar qo'shish -->
+          <div class="card-surface p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">Savollar bazasi (Sinflar bo‘yicha)</h3>
+                <p class="text-xs text-slate-500">Bitta-bitta kiriting yoki tayyor matnni birdaniga nusxalab tashlang.</p>
+              </div>
+              <div class="flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
+                <button type="button" onclick="setQuestionEntryMode('bulk')" id="tabBulkPaste" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs">
+                  Birdaniga yuklash
+                </button>
+                <button type="button" onclick="setQuestionEntryMode('single')" id="tabSingleAdd" class="px-3 py-1.5 rounded-lg text-slate-600">
+                  Bitta-bitta
+                </button>
+              </div>
+            </div>
+
+            <div class="max-w-xs">
+              <label for="qTargetGradeSelect" class="block text-xs font-semibold text-slate-600 mb-1">Savol qaysi sinf uchun?</label>
+              <select id="qTargetGradeSelect" onchange="renderAdminQuestionsList()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-900">
+                <option value="7">7-sinf</option>
+                <option value="8">8-sinf</option>
+                <option value="9" selected>9-sinf</option>
+                <option value="10">10-sinf</option>
+                <option value="11">11-sinf</option>
+              </select>
+            </div>
+
+            <!-- Birdaniga nusxalab tashlash (Bulk Paste) -->
+            <form id="bulkPasteForm" onsubmit="handleBulkPasteQuestions(event)" class="space-y-3">
+              <div>
+                <label for="bulkQuestionsTextarea" class="block text-xs font-semibold text-slate-600 mb-1">
+                  Savollar matni (Answer: ... kaliti faqat tekshirish uchun saqlanadi, o‘quvchiga ko‘rinmaydi)
+                </label>
+                <textarea
+                  id="bulkQuestionsTextarea"
+                  rows="8"
+                  required
+                  placeholder="1. What is the synonym of &quot;rapid&quot;?&#10;A) Slow&#10;B) Fast&#10;C) Weak&#10;D) Late&#10;Answer: B"
+                  class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs sm:text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                ></textarea>
+              </div>
+              <button type="submit" class="ui-btn px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+                Savollarni ajratib saqlash
+              </button>
+            </form>
+
+            <!-- Bitta-bitta savol qo'shish -->
+            <form id="singleQuestionForm" onsubmit="handleAddSingleQuestion(event)" class="hidden space-y-3">
+              <div>
+                <label for="singleQText" class="block text-xs font-semibold text-slate-600 mb-1">Savol matni</label>
+                <input type="text" id="singleQText" required placeholder="Savolni kiriting..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input type="text" id="singleOptA" required placeholder="A) 1-variant" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+                <input type="text" id="singleOptB" required placeholder="B) 2-variant" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+                <input type="text" id="singleOptC" required placeholder="C) 3-variant" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+                <input type="text" id="singleOptD" required placeholder="D) 4-variant" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm" />
+              </div>
+              <div class="flex items-center gap-3">
+                <label for="singleCorrectAnswer" class="text-xs font-semibold text-slate-600">To‘g‘ri javob:</label>
+                <select id="singleCorrectAnswer" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold">
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                  <option value="C">C</option>
+                  <option value="D">D</option>
+                </select>
+                <button type="submit" class="ui-btn ml-auto px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+                  + Savol qo‘shish
+                </button>
+              </div>
+            </form>
+
+            <!-- Tanlangan sinf savollari ro'yxati -->
+            <div id="adminQuestionsList" class="pt-3 border-t border-slate-100 space-y-2 max-h-80 overflow-y-auto">
+              <!-- JS orqali to'ldiriladi -->
+            </div>
+          </div>
+
+          <!-- Ro'yxatdan o'tgan o'quvchilar va tahrirlash -->
+          <div class="card-surface p-5 sm:p-6 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">Ro‘yxatdan o‘tgan o‘quvchilar</h3>
+              <span id="adminStudentsCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+                0 ta
+              </span>
+            </div>
+            <div id="adminStudentsList" class="space-y-2.5">
+              <!-- JS orqali to'ldiriladi -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Telefon uchun pastki navigatsiya -->
+  <nav id="mobileNav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2">
+    <!-- JS orqali foydalanuvchi yoki admin tugmalari -->
+  </nav>
+
+  <!-- Python Telegram Bot + Backend kodi modali -->
+  <div id="backendModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-3 sm:p-6">
+    <div class="card-surface max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Telegram Bot + Backend (Python)</h3>
+          <p class="text-xs text-slate-500">Bot va Web App bitta umumiy bazada ishlashi uchun tayyor Python arxitekturasi</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="copyPythonCode()" class="ui-btn px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+            📋 Nusxalash
+          </button>
+          <button type="button" onclick="closeBackendModal()" class="ui-btn px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="px-5 pt-3 flex gap-2 border-b border-slate-100 bg-slate-50/70">
+        <button type="button" onclick="switchCodeTab('bot')" id="codeTabBot" class="px-3.5 py-2 rounded-t-xl text-xs font-bold bg-slate-900 text-white">
+          bot.py (Aiogram + Juma 15:00 Poll)
+        </button>
+        <button type="button" onclick="switchCodeTab('server')" id="codeTabServer" class="px-3.5 py-2 rounded-t-xl text-xs font-bold text-slate-600 hover:bg-slate-200/60">
+          server.py (FastAPI + SQLite + Anti-Cheat)
+        </button>
+      </div>
+
+      <pre id="pythonCodeBlock" class="flex-1 overflow-auto p-5 bg-slate-950 text-emerald-300 text-xs leading-relaxed font-mono"></pre>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Fan haftaligi — Asosiy holat va mantiq (Asia/Tashkent, UTC+5)
+     * Sinf diapazoni: faqat 7, 8, 9, 10, 11.
+     * Admin: faqat @axmadjohn_x (Admin rejimida faqat Admin panel ko'rsatiladi).
+     */
+    const STORAGE_KEY = 'fan_haftaligi_platform_v2';
+    const GRADES = [7, 8, 9, 10, 11];
+    const ADMIN_USERNAME = '@axmadjohn_x';
+    const TASHKENT_OFFSET_SEC = 5 * 3600; // UTC+5
+
+    function getDefaultGradesConfig() {
+      const cfg = {};
+      GRADES.forEach((g) => {
+        cfg[g] = {
+          questionCount: g >= 10 ? 20 : 15,
+          durationMinutes: g >= 10 ? 25 : 20,
+          deadlineIso: getDefaultUpcomingFridayIso(),
+        };
+      });
+      return cfg;
+    }
+
+    function getDefaultUpcomingFridayIso() {
+      // Hozirgi Toshkent vaqtidan kelgusi yoki joriy juma 13:00 ni hisoblaydi
+      const nowSec = Math.floor(Date.now() / 1000) + TASHKENT_OFFSET_SEC;
+      const d = new Date(nowSec * 1000);
+      const day = d.getUTCDay(); // 0=Yakshanba, 5=Juma
+      let diff = (5 - day + 7) % 7;
+      const target = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + diff, 13, 0, 0));
+      return target.toISOString().slice(0, 16);
+    }
+
+    function getDefaultState() {
+      return {
+        weekNumber: 1,
+        subjectName: 'Ingliz tili',
+        gradesConfig: getDefaultGradesConfig(),
+        questionsByGrade: {
+          7: [],
+          8: [],
+          9: [],
+          10: [],
+          11: [],
+        },
+        students: {
+          '+998 90 111 22 33': {
+            phone: '+998 90 111 22 33',
+            fullName: 'Madina Rasulova',
+            grade: 9,
+            championsCount: 1,
+            history: [
+              {
+                week: 0,
+                subject: 'Ingliz tili',
+                grade: 9,
+                percentage: 90,
+                isChampion: true,
+              },
+            ],
+          },
+          '+998 91 222 33 44': {
+            phone: '+998 91 222 33 44',
+            fullName: 'Javohirbek Tursunov',
+            grade: 9,
+            championsCount: 0,
+            history: [],
+          },
+        },
+        // Haftalik natijalar: { [grade]: [ { phone, fullName, grade, percentage, correctCount, totalCount, durationSec, submittedAt, answersDetail } ] }
+        weeklyResults: {
+          7: [],
+          8: [],
+          9: [],
+          10: [],
+          11: [],
+        },
+        // Juma 15:00 anonim ovoz berish holati
+        poll: {
+          question: 'Keyingi haftaning Fan haftaligi uchun qaysi fanni tanlaysiz?',
+          options: ['Matematika', 'Fizika', 'Tarix', 'Informatika'],
+          counts: {
+            Matematika: 0,
+            Fizika: 0,
+            Tarix: 0,
+            Informatika: 0,
+          },
+          votedPhones: [],
+          sentAtLabel: null,
+        },
+        // Sessiya va sinov holatlari
+        currentSessionKey: '@axmadjohn_x',
+        unregisteredDraftPhone: null,
+        studentActiveTab: 'test', // 'test' | 'board' | 'profile'
+        selectedBoardGrade: 9,
+        questionEntryMode: 'bulk', // 'bulk' | 'single'
+        timeSimMode: 'natural', // 'natural' | 'fri_1300' | 'fri_1500' | 'mon_0000'
+        activeAttempt: null, // Faol test urinishi obyekti
+        lastCompletedAttempt: null, // Oxirgi yakunlangan shaxsiy natija obyekti
+      };
+    }
+
+    let state = loadState();
+    let toastTimer = null;
+    let confirmResolver = null;
+    let timerIntervalId = null;
+    let activeCodeTab = 'bot';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...getDefaultState(),
+          ...parsed,
+          gradesConfig: { ...getDefaultGradesConfig(), ...(parsed.gradesConfig || {}) },
+          questionsByGrade: { ...getDefaultState().questionsByGrade, ...(parsed.questionsByGrade || {}) },
+          weeklyResults: { ...getDefaultState().weeklyResults, ...(parsed.weeklyResults || {}) },
+          poll: { ...getDefaultState().poll, ...(parsed.poll || {}) },
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Ma’lumotlarni saqlashda xatolik yuz berdi.', 'error');
+      }
+    }
+
+    // ==================== TOAST & MODAL YORDAMCHILARI ====================
+    function showToast(message, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const inner = document.getElementById('toastInner');
+      const icon = document.getElementById('toastIcon');
+      const text = document.getElementById('toastText');
+      if (!banner || !inner || !icon || !text) return;
+
+      text.textContent = message;
+      if (type === 'error') {
+        inner.className = 'flex items-start gap-3 rounded-2xl px-4 py-3 text-sm font-medium shadow-xl border bg-rose-950 text-rose-50 border-rose-800';
+        icon.textContent = '!';
+      } else if (type === 'success') {
+        inner.className = 'flex items-start gap-3 rounded-2xl px-4 py-3 text-sm font-medium shadow-xl border bg-emerald-950 text-emerald-50 border-emerald-800';
+        icon.textContent = '✓';
+      } else {
+        inner.className = 'flex items-start gap-3 rounded-2xl px-4 py-3 text-sm font-medium shadow-xl border bg-slate-900 text-white border-slate-800';
+        icon.textContent = 'ℹ';
+      }
+
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 3400);
+    }
+
+    function hideToast() {
+      const banner = document.getElementById('toastBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function openConfirmModal(title, message) {
+      return new Promise((resolve) => {
+        confirmResolver = resolve;
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        const modal = document.getElementById('confirmModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+    }
+
+    function closeConfirmModal(result) {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (confirmResolver) {
+        const fn = confirmResolver;
+        confirmResolver = null;
+        fn(result);
+      }
+    }
+
+    // ==================== TOSHKENT VAQTI (UTC+5) & JADVAL MANTIQI ====================
+    /**
+     * Joriy Toshkent vaqtini { weekday (0=Sun..6=Sat), hours, minutes, seconds, formatted } ko'rinishida qaytaradi.
+     */
+    function getTashkentNow() {
+      let utcMs = Date.now();
+      if (state.timeSimMode === 'fri_1300') {
+        // Juma 13:30 (UTC+5) -> 08:30 UTC
+        const d = new Date();
+        const diff = (5 - d.getUTCDay() + 7) % 7;
+        utcMs = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + diff, 8, 30, 0);
+      } else if (state.timeSimMode === 'fri_1500') {
+        // Juma 15:00 (UTC+5) -> 10:00 UTC
+        const d = new Date();
+        const diff = (5 - d.getUTCDay() + 7) % 7;
+        utcMs = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + diff, 10, 0, 0);
+      } else if (state.timeSimMode === 'mon_0000') {
+        // Dushanba 00:05 (UTC+5) -> Yakshanba 19:05 UTC
+        const d = new Date();
+        const diff = (1 - d.getUTCDay() + 7) % 7;
+        utcMs = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + diff, 0, 5, 0) - TASHKENT_OFFSET_SEC * 1000;
+      }
+
+      const tashkentDate = new Date(utcMs + TASHKENT_OFFSET_SEC * 1000);
+      const weekday = tashkentDate.getUTCDay(); // 0=Yakshanba, 1=Dushanba, ..., 5=Juma, 6=Shanba
+      const hours = tashkentDate.getUTCHours();
+      const minutes = tashkentDate.getUTCMinutes();
+      const seconds = tashkentDate.getUTCSeconds();
+      const pad = (n) => String(n).padStart(2, '0');
+      const weekNames = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
+
+      return {
+        utcMs,
+        weekday,
+        hours,
+        minutes,
+        seconds,
+        formatted: `${weekNames[weekday]} • ${pad(hours)}:${pad(minutes)}:${pad(seconds)} (UTC+5)`,
+      };
+    }
+
+    /**
+     * Shon-sharaf taxtasi qoidasi:
+     * Juma 13:00 dan Yakshanbadan Dushanbaga o'tar kechasi 00:00 gacha ochiq.
+     * Dushanba 00:00 dan Juma 13:00 gacha yopiq ("Natijalar juma kuni e'lon qilinadi").
+     */
+    function isLeaderboardOpenNow() {
+      const t = getTashkentNow();
+      const minutesFromMidnight = t.hours * 60 + t.minutes;
+
+      if (t.weekday === 5) {
+        return minutesFromMidnight >= 13 * 60; // Juma 13:00 dan boshlab
+      }
+      if (t.weekday === 6 || t.weekday === 0) {
+        return true; // Shanba va Yakshanba 23:59 gacha (Dushanba 00:00 gacha)
+      }
+      return false; // Dushanba..Payshanba va Juma 13:00 gacha yopiq
+    }
+
+    // ==================== SESSIYA & ADMIN TEKSHIRUVI ====================
+    function getCurrentIdentity() {
+      // Telegram WebApp ichida ochilgan bo'lsa initDataUnsafe dan username o'qishga urinish
+      const tgUser = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe
+        ? window.Telegram.WebApp.initDataUnsafe.user
+        : null;
+
+      if (tgUser && tgUser.username && `@${tgUser.username.toLowerCase()}` === ADMIN_USERNAME) {
+        return { isAdmin: true, handle: ADMIN_USERNAME, phone: null };
+      }
+
+      if (state.currentSessionKey === ADMIN_USERNAME) {
+        return { isAdmin: true, handle: ADMIN_USERNAME, phone: null };
+      }
+
+      const sessionMap = {
+        student_1: '+998 90 111 22 33',
+        student_2: '+998 91 222 33 44',
+        unregistered_new: state.unregisteredDraftPhone || null,
+      };
+
+      const phone = sessionMap[state.currentSessionKey] || null;
+      const student = phone && state.students[phone] ? state.students[phone] : null;
+
+      return {
+        isAdmin: false,
+        handle: student ? student.fullName : 'Ro‘yxatdan o‘tmagan',
+        phone,
+        student,
+      };
+    }
+
+    function switchDemoSession(key) {
+      // Agar test davom etayotgan bo'lsa, sessiya almashganda ham avval yakunlaymiz
+      if (state.activeAttempt) {
+        finishStudentTest('session_switch');
+      }
+      state.currentSessionKey = key;
+      if (key === 'unregistered_new') {
+        state.unregisteredDraftPhone = null;
+      }
+      saveState();
+      render();
+      showToast('Sessiya almashtirildi', 'info');
+    }
+
+    function toggleTimeOverride() {
+      const bar = document.getElementById('timeSimBar');
+      if (!bar) return;
+      bar.classList.toggle('hidden');
+    }
+
+    function setSimulatedTimeMode(mode) {
+      state.timeSimMode = mode;
+      saveState();
+      render();
+      showToast('Toshkent vaqti sinov holati yangilandi', 'info');
+    }
+
+    // ==================== RO'YXATDAN O'TISH (BOT ORQALI 1 MARTA) ====================
+    function shareTelegramContactSim() {
+      const randLast = String(Math.floor(1000000 + Math.random() * 8999999));
+      const phoneInput = document.getElementById('regPhoneInput');
+      if (phoneInput) {
+        phoneInput.value = `+998 90 ${randLast.slice(0, 3)} ${randLast.slice(3, 5)} ${randLast.slice(5, 7)}`;
+      }
+      showToast('Telegram raqami ulandi', 'success');
+    }
+
+    function selectRegGrade(g) {
+      document.getElementById('regGradeValue').value = String(g);
+      renderRegGradeButtons(g);
+    }
+
+    function renderRegGradeButtons(selectedGrade) {
+      const wrap = document.getElementById('regGradeButtons');
+      if (!wrap) return;
+      wrap.innerHTML = GRADES.map((g) => {
+        const active = Number(selectedGrade) === g;
+        return `
+          <button
+            type="button"
+            onclick="selectRegGrade(${g})"
+            class="ui-btn grade-pill py-2.5 rounded-xl border text-xs sm:text-sm font-bold ${
+              active ? 'active' : 'bg-slate-50 text-slate-800 border-slate-200 hover:border-indigo-300'
+            }"
+          >
+            ${g}-sinf
+          </button>
+        `;
+      }).join('');
+    }
+
+    function handleBotRegistration(event) {
+      event.preventDefault();
+      const phone = document.getElementById('regPhoneInput').value.trim();
+      const fullName = document.getElementById('regFullNameInput').value.trim();
+      const grade = Number(document.getElementById('regGradeValue').value);
+
+      if (!phone || !fullName || !GRADES.includes(grade)) {
+        showToast('Telefon raqam, to‘liq ism-familiya va 7–11 sinfni tanlang.', 'error');
+        return;
+      }
+
+      if (!state.students[phone]) {
+        state.students[phone] = {
+          phone,
+          fullName,
+          grade,
+          championsCount: 0,
+          history: [],
+        };
+      }
+
+      state.unregisteredDraftPhone = phone;
+      state.studentActiveTab = 'test';
+      saveState();
+      render();
+      showToast('Ro‘yxatdan o‘tdingiz! Ma’lumotlar saqlandi.', 'success');
+    }
+
+    // ==================== TEST MANTIQI, TAYMER VA ANTI-CHEATING ====================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function hasStudentAlreadyTakenThisWeek(phone, grade) {
+      const list = state.weeklyResults[grade] || [];
+      return list.some((item) => item.phone === phone);
+    }
+
+    function getStudentWeeklyResult(phone, grade) {
+      const list = state.weeklyResults[grade] || [];
+      return list.find((item) => item.phone === phone) || null;
+    }
+
+    function startStudentTest() {
+      const ident = getCurrentIdentity();
+      if (ident.isAdmin || !ident.student) return;
+
+      const grade = ident.student.grade;
+      if (hasStudentAlreadyTakenThisWeek(ident.student.phone, grade)) {
+        showToast('Siz ushbu haftalik testni allaqachon ishlagansiz.', 'error');
+        renderStudentTestSection();
+        return;
+      }
+
+      const cfg = state.gradesConfig[grade];
+      const pool = state.questionsByGrade[grade] || [];
+      if (pool.length === 0) {
+        showToast(`${grade}-sinf uchun savollar hali kiritilmagan.`, 'error');
+        return;
+      }
+
+      const drawCount = Math.min(Number(cfg.questionCount || pool.length), pool.length);
+      const pickedQuestions = shuffleArray(pool).slice(0, drawCount).map((q) => {
+        // Variantlarni aralashtiramiz, lekin to'g'ri matnni saqlaymiz
+        const correctOptionText = q.options[q.correctIndex];
+        const shuffledOptions = shuffleArray(q.options);
+        return {
+          id: q.id,
+          text: q.text,
+          options: shuffledOptions,
+          correctOptionText,
+          selectedOptionText: null,
+        };
+      });
+
+      const durationSec = Math.max(10, Number(cfg.durationMinutes || 20) * 60);
+      const startedAtMs = Date.now();
+
+      state.activeAttempt = {
+        phone: ident.student.phone,
+        fullName: ident.student.fullName,
+        grade,
+        subjectName: state.subjectName,
+        startedAtMs,
+        durationSec,
+        questions: pickedQuestions,
+      };
+      state.lastCompletedAttempt = null;
+      saveState();
+      renderStudentTestSection();
+      startCountdownLoop();
+      showToast('Test boshlandi! Sahifadan chiqmaslikka e’tibor bering.', 'info');
+    }
+
+    function selectAnswerOption(questionId, optionText) {
+      if (!state.activeAttempt) return;
+      const q = state.activeAttempt.questions.find((item) => item.id === questionId);
+      if (!q) return;
+      q.selectedOptionText = optionText;
+      saveState();
+      renderStudentTestSection();
+    }
+
+    function startCountdownLoop() {
+      clearInterval(timerIntervalId);
+      updateCountdownDisplay();
+      timerIntervalId = setInterval(() => {
+        if (!state.activeAttempt) {
+          clearInterval(timerIntervalId);
+          return;
+        }
+        const remaining = getRemainingSeconds(state.activeAttempt);
+        updateCountdownDisplay(remaining);
+        if (remaining <= 0) {
+          finishStudentTest('time_up');
+        }
+      }, 250);
+    }
+
+    function getRemainingSeconds(attempt) {
+      const elapsedSec = Math.floor((Date.now() - attempt.startedAtMs) / 1000);
+      return Math.max(0, attempt.durationSec - elapsedSec);
+    }
+
+    function updateCountdownDisplay(remainingSec = null) {
+      const el = document.getElementById('countdownDisplay');
+      if (!el || !state.activeAttempt) return;
+      const rem = remainingSec !== null ? remainingSec : getRemainingSeconds(state.activeAttempt);
+      const mins = Math.floor(rem / 60);
+      const secs = rem % 60;
+      el.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      if (rem <= 60) {
+        el.className = 'text-xl sm:text-2xl font-extrabold tabular-nums tracking-tight text-rose-400';
+      } else {
+        el.className = 'text-xl sm:text-2xl font-extrabold tabular-nums tracking-tight text-emerald-400';
+      }
+    }
+
+    /**
+     * Testni yakunlaydi: vaqt tugaganda, foydalanuvchi topshirganda yoki anti-cheating (tab/oyna/sahifa o'zgarishi) ishga tushganda.
+     */
+    function finishStudentTest(reason = 'manual_submit') {
+      if (!state.activeAttempt) return;
+      clearInterval(timerIntervalId);
+
+      const att = state.activeAttempt;
+      const elapsedSec = Math.min(
+        att.durationSec,
+        Math.max(1, Math.round((Date.now() - att.startedAtMs) / 1000))
+      );
+
+      let correctCount = 0;
+      const answersDetail = att.questions.map((q, idx) => {
+        const isCorrect = q.selectedOptionText !== null && q.selectedOptionText === q.correctOptionText;
+        if (isCorrect) correctCount += 1;
+        return {
+          number: idx + 1,
+          text: q.text,
+          selectedOptionText: q.selectedOptionText || 'Belgilanmagan',
+          correctOptionText: q.correctOptionText,
+          isCorrect,
+        };
+      });
+
+      const totalCount = att.questions.length;
+      const percentage = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
+
+      const resultRecord = {
+        week: state.weekNumber,
+        subjectName: att.subjectName,
+        phone: att.phone,
+        fullName: att.fullName,
+        grade: att.grade,
+        percentage,
+        correctCount,
+        totalCount,
+        durationSec: elapsedSec,
+        submittedAt: Date.now(),
+        finishReason: reason,
+        answersDetail,
+      };
+
+      if (!state.weeklyResults[att.grade]) {
+        state.weeklyResults[att.grade] = [];
+      }
+      if (!state.weeklyResults[att.grade].some((r) => r.phone === att.phone)) {
+        state.weeklyResults[att.grade].push(resultRecord);
+      }
+
+      state.activeAttempt = null;
+      state.lastCompletedAttempt = resultRecord;
+      state.studentActiveTab = 'test';
+      saveState();
+      render();
+
+      if (reason === 'anti_cheat') {
+        showToast('Sahifadan chiqilgani uchun test avtomatik yakunlandi.', 'error');
+      } else if (reason === 'time_up') {
+        showToast('Vaqt tugadi! Natijangiz hisoblandi.', 'info');
+      } else {
+        showToast('Test yakunlandi! Shaxsiy natijangiz tayyor.', 'success');
+      }
+    }
+
+    // Anti-cheating tinglovchilari: boshqa tab/oynaga o'tish yoki sahifani yopishda darhol yakunlaydi
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && state.activeAttempt) {
+        finishStudentTest('anti_cheat');
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (state.activeAttempt) {
+        finishStudentTest('anti_cheat');
+      }
+    });
+
+    window.addEventListener('beforeunload', () => {
+      if (state.activeAttempt) {
+        finishStudentTest('anti_cheat');
+      }
+    });
+
+    // ==================== SHON-SHARAF TAXTASI (REYTING) ====================
+    function selectBoardGrade(g) {
+      state.selectedBoardGrade = g;
+      saveState();
+      renderLeaderboardSection();
+    }
+
+    /**
+     * Tartiblash qoidasi:
+     * 1) Yuqori foiz (percentage)
+     * 2) Kamroq sarflangan vaqt (durationSec)
+     * 3) Ertaroq topshirilgan vaqt (submittedAt)
+     */
+    function getSortedGradeLeaderboard(grade) {
+      const list = [...(state.weeklyResults[grade] || [])];
+      return list.sort((a, b) => {
+        if (b.percentage !== a.percentage) return b.percentage - a.percentage;
+        if (a.durationSec !== b.durationSec) return a.durationSec - b.durationSec;
+        return a.submittedAt - b.submittedAt;
+      });
+    }
+
+    function renderLeaderboardSection() {
+      const pill = document.getElementById('boardScheduleStatusPill');
+      const gradeBtnsWrap = document.getElementById('boardGradeButtons');
+      const body = document.getElementById('leaderboardBody');
+      if (!gradeBtnsWrap || !body) return;
+
+      const selectedGrade = GRADES.includes(Number(state.selectedBoardGrade))
+        ? Number(state.selectedBoardGrade)
+        : 9;
+
+      gradeBtnsWrap.innerHTML = GRADES.map((g) => {
+        const active = g === selectedGrade;
+        return `
+          <button
+            type="button"
+            onclick="selectBoardGrade(${g})"
+            class="ui-btn grade-pill py-2.5 rounded-xl border text-xs sm:text-sm font-bold ${
+              active ? 'active' : 'bg-slate-50 text-slate-800 border-slate-200 hover:border-indigo-300'
+            }"
+          >
+            ${g}-sinf
+          </button>
+        `;
+      }).join('');
+
+      const openNow = isLeaderboardOpenNow();
+      if (pill) {
+        pill.textContent = openNow
+          ? 'Ochiq (Juma 13:00 — Dushanba 00:00)'
+          : 'Juma 13:00 da ochiladi';
+        pill.className = openNow
+          ? 'self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : 'self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+      }
+
+      if (!openNow) {
+        body.innerHTML = `
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-8 text-center space-y-2">
+            <div class="text-3xl">🗓</div>
+            <h3 class="text-lg font-extrabold text-slate-900">${selectedGrade}-sinf Shon-sharaf taxtasi</h3>
+            <p class="text-sm font-semibold text-indigo-700">
+              Natijalar juma kuni e'lon qilinadi.
+            </p>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">
+              Reyting har juma soat 13:00 da e’lon qilinadi va yakshanbadan dushanbaga o‘tar kechasi 00:00 gacha ko‘rinib turadi.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const ranked = getSortedGradeLeaderboard(selectedGrade);
+      const ident = getCurrentIdentity();
+      const myPhone = ident.student ? ident.student.phone : null;
+
+      if (ranked.length === 0) {
+        body.innerHTML = `
+          <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-200 p-8 text-center">
+            <p class="text-sm font-bold text-slate-800">${selectedGrade}-sinf bo‘yicha bu hafta natijalar hali yo‘q.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // 1-o'rin chempionlik sharti: kamida 80%
+      const firstPlace = ranked[0];
+      const championAchieved = firstPlace && firstPlace.percentage >= 80;
+
+      const championBannerHtml = championAchieved
+        ? `
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-full bg-amber-400 text-amber-950 font-extrabold flex items-center justify-center shrink-0 shadow-xs">1</span>
+              <div>
+                <p class="text-sm font-extrabold text-amber-950">
+                  Chempion: ${escapeHtml(firstPlace.fullName)} ${firstPlace.phone === myPhone ? '(Siz)' : ''}
+                </p>
+                <p class="text-xs text-amber-800">
+                  ${selectedGrade}-sinf g‘olibi (${firstPlace.percentage}%) — sovg‘a va sertifikat beriladi.
+                </p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-400 text-amber-950 self-start sm:self-auto">
+              Chempion
+            </span>
+          </div>
+        `
+        : `
+          <div class="rounded-2xl bg-rose-50 border border-rose-200 p-4 space-y-1">
+            <p class="text-sm font-extrabold text-rose-900">
+              Afsuski, chempion bo'lish talablari bajarilmadi
+            </p>
+            <p class="text-xs text-rose-700">
+              1-o‘rin (Chempion) uchun kamida 80% natija talab qilinadi. Ushbu sinfda sovg‘a va sertifikat berilmaydi, lekin o‘rinlar quyida ko‘rsatilgan.
+            </p>
+          </div>
+        `;
+
+      const rowsHtml = ranked
+        .map((entry, idx) => {
+          const rank = idx + 1;
+          const isMe = myPhone && entry.phone === myPhone;
+
+          let medalHtml = `<span class="w-7 h-7 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold flex items-center justify-center">${rank}</span>`;
+          if (rank === 1) {
+            medalHtml = `<span class="w-7 h-7 rounded-full bg-amber-400 text-amber-950 text-xs font-extrabold flex items-center justify-center shadow-xs" title="1-o'rin">1</span>`;
+          } else if (rank === 2) {
+            medalHtml = `<span class="w-7 h-7 rounded-full bg-slate-300 text-slate-900 text-xs font-extrabold flex items-center justify-center shadow-xs" title="2-o'rin">2</span>`;
+          } else if (rank === 3) {
+            medalHtml = `<span class="w-7 h-7 rounded-full bg-amber-700 text-amber-50 text-xs font-extrabold flex items-center justify-center shadow-xs" title="3-o'rin">3</span>`;
+          }
+
+          const mins = Math.floor(entry.durationSec / 60);
+          const secs = entry.durationSec % 60;
+          const timeStr = `${mins}m ${String(secs).padStart(2, '0')}s`;
+
+          return `
+            <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border ${
+              isMe ? 'bg-indigo-50/70 border-indigo-300' : 'bg-white border-slate-200/80'
+            }">
+              <div class="flex items-center gap-3 min-w-0">
+                ${medalHtml}
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-sm font-bold text-slate-900 truncate">
+                      ${escapeHtml(entry.fullName)}
+                    </span>
+                    ${isMe ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-600 text-white">(Siz)</span>` : ''}
+                    ${rank <= 3 ? `<span class="text-[11px] font-bold text-slate-500">${rank}-o‘rin</span>` : ''}
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">
+                    Sarflangan vaqt: <strong>${timeStr}</strong> • ${entry.correctCount}/${entry.totalCount} to‘g‘ri
+                  </div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-base sm:text-lg font-extrabold text-indigo-700">${entry.percentage}%</div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      body.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">${selectedGrade}-sinf • ${escapeHtml(state.subjectName)}</h3>
+            <span class="text-xs font-semibold text-slate-500">${ranked.length} ta ishtirokchi</span>
+          </div>
+          ${championBannerHtml}
+          <div class="space-y-2.5">${rowsHtml}</div>
+        </div>
+      `;
+    }
+
+    // ==================== PROFIL BO'LIMI ====================
+    function renderProfileSection() {
+      const ident = getCurrentIdentity();
+      if (!ident.student) return;
+      const st = ident.student;
+
+      const initials = st.fullName
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((w) => w[0].toUpperCase())
+        .join('') || 'ST';
+
+      document.getElementById('profileInitials').textContent = initials;
+      document.getElementById('profileFullName').textContent = st.fullName;
+      document.getElementById('profilePhone').textContent = st.phone;
+      document.getElementById('profileGrade').textContent = `${st.grade}-sinf`;
+      document.getElementById('profileChampionCount').textContent = String(st.championsCount || 0);
+
+      const hist = st.history || [];
+      document.getElementById('profileHistoryCount').textContent = `${hist.length} ta hafta`;
+      const listEl = document.getElementById('profileHistoryList');
+
+      if (hist.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
+            Yakunlangan haftalar tarixi hozircha bo‘sh.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = hist
+        .slice()
+        .reverse()
+        .map((item) => `
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div>
+              <div class="text-sm font-bold text-slate-900">
+                ${item.week}-hafta • ${escapeHtml(item.subject)}
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5">
+                ${item.grade}-sinf • Natija: <strong>${item.percentage}%</strong>
+              </div>
+            </div>
+            ${
+              item.isChampion
+                ? `<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-400 text-amber-950">Chempion</span>`
+                : `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-200 text-slate-700">Qatnashgan</span>`
+            }
+          </div>
+        `)
+        .join('');
+    }
+
+    // ==================== ADMIN BOSHQARUV FUNKSIYALARI ====================
+    function handleSaveSubjectName(event) {
+      event.preventDefault();
+      const val = document.getElementById('adminSubjectInput').value.trim();
+      if (!val) return;
+      state.subjectName = val;
+      saveState();
+      render();
+      showToast(`Haftalik fan nomi "${val}" ga o‘zgartirildi`, 'success');
+    }
+
+    function renderAdminGradeConfigForm() {
+      const g = Number(document.getElementById('adminConfigGradeSelect').value || 9);
+      const cfg = state.gradesConfig[g] || { questionCount: 15, durationMinutes: 20, deadlineIso: '' };
+      document.getElementById('cfgQuestionCount').value = cfg.questionCount;
+      document.getElementById('cfgDurationMinutes').value = cfg.durationMinutes;
+      document.getElementById('cfgDeadlineInput').value = cfg.deadlineIso || '';
+    }
+
+    function handleSaveGradeConfig(event) {
+      event.preventDefault();
+      const g = Number(document.getElementById('adminConfigGradeSelect').value);
+      const questionCount = Math.max(1, Number(document.getElementById('cfgQuestionCount').value));
+      const durationMinutes = Math.max(1, Number(document.getElementById('cfgDurationMinutes').value));
+      const deadlineIso = document.getElementById('cfgDeadlineInput').value;
+
+      state.gradesConfig[g] = { questionCount, durationMinutes, deadlineIso };
+      saveState();
+      render();
+      showToast(`${g}-sinf vaqt va deadline sozlamasi saqlandi`, 'success');
+    }
+
+    function setQuestionEntryMode(mode) {
+      state.questionEntryMode = mode;
+      const bulkForm = document.getElementById('bulkPasteForm');
+      const singleForm = document.getElementById('singleQuestionForm');
+      const tabBulk = document.getElementById('tabBulkPaste');
+      const tabSingle = document.getElementById('tabSingleAdd');
+
+      if (mode === 'bulk') {
+        bulkForm.classList.remove('hidden');
+        singleForm.classList.add('hidden');
+        tabBulk.className = 'px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs';
+        tabSingle.className = 'px-3 py-1.5 rounded-lg text-slate-600';
+      } else {
+        bulkForm.classList.add('hidden');
+        singleForm.classList.remove('hidden');
+        tabSingle.className = 'px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs';
+        tabBulk.className = 'px-3 py-1.5 rounded-lg text-slate-600';
+      }
+    }
+
+    /**
+     * Format:
+     * 1. Question text?
+     * A) Option A
+     * B) Option B
+     * C) Option C
+     * D) Option D
+     * Answer: B
+     */
+    function parseBulkQuestionsText(rawText) {
+      const lines = rawText
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0);
+
+      const parsed = [];
+      let current = null;
+
+      for (const line of lines) {
+        const qMatch = line.match(/^\d+[\.)]\s*(.+)$/);
+        const optMatch = line.match(/^([A-Da-d])\)\s*(.+)$/);
+        const ansMatch = line.match(/^Answer\s*:\s*([A-Da-d])$/i);
+
+        if (qMatch) {
+          if (current && current.text && current.options.length === 4 && current.answerLetter) {
+            parsed.push(finalizeQuestionObject(current));
+          }
+          current = {
+            text: qMatch[1].trim(),
+            optionsMap: {},
+            options: [],
+            answerLetter: null,
+          };
+        } else if (optMatch && current) {
+          const letter = optMatch[1].toUpperCase();
+          current.optionsMap[letter] = optMatch[2].trim();
+          current.options = ['A', 'B', 'C', 'D']
+            .map((k) => current.optionsMap[k])
+            .filter(Boolean);
+        } else if (ansMatch && current) {
+          current.answerLetter = ansMatch[1].toUpperCase();
+        }
+      }
+
+      if (current && current.text && current.options.length === 4 && current.answerLetter) {
+        parsed.push(finalizeQuestionObject(current));
+      }
+
+      return parsed;
+    }
+
+    function finalizeQuestionObject(raw) {
+      const idxMap = { A: 0, B: 1, C: 2, D: 3 };
+      const correctIndex = idxMap[raw.answerLetter] ?? 0;
+      return {
+        id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        text: raw.text,
+        options: ['A', 'B', 'C', 'D'].map((k) => raw.optionsMap[k] || ''),
+        correctIndex,
+        answerLetter: raw.answerLetter,
+      };
+    }
+
+    function handleBulkPasteQuestions(event) {
+      event.preventDefault();
+      const grade = Number(document.getElementById('qTargetGradeSelect').value);
+      const raw = document.getElementById('bulkQuestionsTextarea').value;
+      const items = parseBulkQuestionsText(raw);
+
+      if (items.length === 0) {
+        showToast('Formatni tekshiring: 1. Savol, A)..D) variantlar va Answer: B qatori bo‘lishi kerak.', 'error');
+        return;
+      }
+
+      if (!state.questionsByGrade[grade]) state.questionsByGrade[grade] = [];
+      state.questionsByGrade[grade].push(...items);
+      document.getElementById('bulkQuestionsTextarea').value = '';
+      saveState();
+      renderAdminQuestionsList();
+      showToast(`${grade}-sinf uchun ${items.length} ta savol saqlandi`, 'success');
+    }
+
+    function handleAddSingleQuestion(event) {
+      event.preventDefault();
+      const grade = Number(document.getElementById('qTargetGradeSelect').value);
+      const text = document.getElementById('singleQText').value.trim();
+      const optA = document.getElementById('singleOptA').value.trim();
+      const optB = document.getElementById('singleOptB').value.trim();
+      const optC = document.getElementById('singleOptC').value.trim();
+      const optD = document.getElementById('singleOptD').value.trim();
+      const ans = document.getElementById('singleCorrectAnswer').value;
+
+      const qObj = finalizeQuestionObject({
+        text,
+        optionsMap: { A: optA, B: optB, C: optC, D: optD },
+        answerLetter: ans,
+      });
+
+      if (!state.questionsByGrade[grade]) state.questionsByGrade[grade] = [];
+      state.questionsByGrade[grade].push(qObj);
+
+      document.getElementById('singleQText').value = '';
+      document.getElementById('singleOptA').value = '';
+      document.getElementById('singleOptB').value = '';
+      document.getElementById('singleOptC').value = '';
+      document.getElementById('singleOptD').value = '';
+
+      saveState();
+      renderAdminQuestionsList();
+      showToast(`${grade}-sinfga savol qo‘shildi`, 'success');
+    }
+
+    function deleteAdminQuestion(grade, qId) {
+      state.questionsByGrade[grade] = (state.questionsByGrade[grade] || []).filter((q) => q.id !== qId);
+      saveState();
+      renderAdminQuestionsList();
+      showToast('Savol o‘chirildi', 'info');
+    }
+
+    function renderAdminQuestionsList() {
+      const grade = Number(document.getElementById('qTargetGradeSelect').value || 9);
+      const wrap = document.getElementById('adminQuestionsList');
+      if (!wrap) return;
+
+      const list = state.questionsByGrade[grade] || [];
+      if (list.length === 0) {
+        wrap.innerHTML = `<p class="text-xs text-slate-500 py-3 text-center">${grade}-sinf uchun hozircha savollar kiritilmagan.</p>`;
+        return;
+      }
+
+      wrap.innerHTML = list
+        .map((q, idx) => `
+          <div class="flex items-start justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-900">${idx + 1}. ${escapeHtml(q.text)}</div>
+              <div class="text-emerald-700 font-semibold mt-1">Kalit: Answer: ${q.answerLetter}</div>
+            </div>
+            <button type="button" onclick="deleteAdminQuestion(${grade}, '${q.id}')" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-100 font-bold shrink-0">
+              ✕
+            </button>
+          </div>
+        `)
+        .join('');
+    }
+
+    /**
+     * "Yangi hafta boshlash":
+     * 1) Har bir sinf (7-11) bo'yicha 1-o'rin (80%+) chempionlarga +1 Chempionlik qo'shadi.
+     * 2) Qatnashgan o'quvchilarning profil tarixiga ushbu haftani yozadi.
+     * 3) Haftalik natijalar ro'yxatini yangi hafta uchun tozalaydi, profil va chempionlik soni saqlanadi.
+     */
+    async function startNewWeekFlow() {
+      const confirmed = await openConfirmModal(
+        'Yangi hafta boshlash',
+        'Joriy hafta yakunlanadi: 80%+ bilan 1-o‘rin olgan chempionlarga +1 Chempionlik yoziladi, tarix profilga saqlanadi va yangi hafta natijalari yangidan boshlanadi. Davom etasizmi?'
+      );
+      if (!confirmed) return;
+
+      const participatedPhones = new Set();
+
+      GRADES.forEach((g) => {
+        const sorted = getSortedGradeLeaderboard(g);
+        const championRecord = sorted.length > 0 && sorted[0].percentage >= 80 ? sorted[0] : null;
+
+        sorted.forEach((res) => {
+          participatedPhones.add(res.phone);
+          const st = state.students[res.phone];
+          const isChamp = championRecord && championRecord.phone === res.phone;
+          if (st) {
+            if (isChamp) {
+              st.championsCount = (st.championsCount || 0) + 1;
+            }
+            st.history = st.history || [];
+            st.history.push({
+              week: state.weekNumber,
+              subject: state.subjectName,
+              grade: g,
+              percentage: res.percentage,
+              isChampion: isChamp,
+            });
+          }
+        });
+      });
+
+      state.weekNumber = (state.weekNumber || 1) + 1;
+      state.weeklyResults = { 7: [], 8: [], 9: [], 10: [], 11: [] };
+      state.activeAttempt = null;
+      state.lastCompletedAttempt = null;
+
+      saveState();
+      render();
+      showToast(`${state.weekNumber}-hafta boshlandi! Chempionliklar profilga yozildi.`, 'success');
+    }
+
+    function editStudentRecord(phone) {
+      const st = state.students[phone];
+      if (!st) return;
+
+      const newName = prompt('O‘quvchining to‘liq ism-familiyasini kiriting:', st.fullName);
+      if (newName === null) return;
+      const trimmedName = newName.trim();
+      if (trimmedName.length < 3) {
+        showToast('Ism-familiya juda qisqa.', 'error');
+        return;
+      }
+
+      const newGradeStr = prompt('Sinfni kiriting (7, 8, 9, 10 yoki 11):', String(st.grade));
+      if (newGradeStr === null) return;
+      const newGrade = Number(newGradeStr);
+      if (!GRADES.includes(newGrade)) {
+        showToast('Sinf faqat 7–11 oralig‘ida bo‘lishi kerak.', 'error');
+        return;
+      }
+
+      st.fullName = trimmedName;
+      st.grade = newGrade;
+      saveState();
+      render();
+      showToast('O‘quvchi ma’lumoti tahrirlandi', 'success');
+    }
+
+    function renderAdminStudentsList() {
+      const wrap = document.getElementById('adminStudentsList');
+      const countEl = document.getElementById('adminStudentsCount');
+      if (!wrap) return;
+
+      const list = Object.values(state.students || {});
+      if (countEl) countEl.textContent = `${list.length} ta`;
+
+      if (list.length === 0) {
+        wrap.innerHTML = `<p class="text-xs text-slate-500 text-center py-3">Hali ro‘yxatdan o‘tgan o‘quvchilar yo‘q.</p>`;
+        return;
+      }
+
+      wrap.innerHTML = list
+        .map((st) => `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-900 truncate">${escapeHtml(st.fullName)} • <span class="text-indigo-700">${st.grade}-sinf</span></div>
+              <div class="text-slate-500 mt-0.5">${escapeHtml(st.phone)} • Chempionlik: <strong>${st.championsCount || 0}</strong></div>
+            </div>
+            <button type="button" onclick="editStudentRecord('${escapeJsAttr(st.phone)}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 font-semibold text-slate-700 shrink-0">
+              Tahrirlash
+            </button>
+          </div>
+        `)
+        .join('');
+    }
+
+    function handleSendAnonymousPoll(event) {
+      event.preventDefault();
+      const qText = document.getElementById('pollQuestionInput').value.trim();
+      const optsRaw = document.getElementById('pollOptionsInput').value;
+      const opts = optsRaw
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      if (!qText || opts.length < 2) {
+        showToast('Savol va kamida 2 ta fan variantini kiriting.', 'error');
+        return;
+      }
+
+      const counts = {};
+      opts.forEach((o) => {
+        counts[o] = state.poll.counts[o] || 0;
+      });
+
+      const t = getTashkentNow();
+      state.poll = {
+        question: qText,
+        options: opts,
+        counts,
+        votedPhones: state.poll.votedPhones || [],
+        sentAtLabel: `Yuborildi (${t.formatted})`,
+      };
+      saveState();
+      renderAdminPollBox();
+      showToast('Anonim ovoz berish barcha foydalanuvchilarga yuborildi (natija faqat adminga ko‘rinadi).', 'success');
+    }
+
+    function renderAdminPollBox() {
+      const box = document.getElementById('adminPollResultsBox');
+      if (!box) return;
+
+      const p = state.poll;
+      const totalVotes = (p.options || []).reduce((sum, opt) => sum + (p.counts[opt] || 0), 0);
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <span class="font-bold text-slate-800">Anonim ovoz natijalari (Jami: ${totalVotes})</span>
+          <span>${p.sentAtLabel ? escapeHtml(p.sentAtLabel) : ''}</span>
+        </div>
+        <div class="space-y-1.5 pt-1">
+          ${(p.options || [])
+            .map((opt) => {
+              const c = p.counts[opt] || 0;
+              const pct = totalVotes > 0 ? Math.round((c / totalVotes) * 100) : 0;
+              return `
+                <div class="text-xs">
+                  <div class="flex justify-between font-semibold text-slate-700 mb-0.5">
+                    <span>${escapeHtml(opt)}</span>
+                    <span>${c} ovoz (${pct}%)</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                    <div class="h-full bg-indigo-600 rounded-full" style="width:${pct}%"></div>
+                  </div>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+    }
+
+    // ==================== O'QUVCHI TEST RENDERI ====================
+    function renderStudentTestSection() {
+      const ident = getCurrentIdentity();
+      if (!ident.student) return;
+      const st = ident.student;
+      const cfg = state.gradesConfig[st.grade] || { questionCount: 15, durationMinutes: 20, deadlineIso: '' };
+
+      document.getElementById('testSubjectTitle').textContent = state.subjectName;
+      document.getElementById('testGradeBadge').textContent = `${st.grade}-sinf`;
+      document.getElementById('testMetaSummary').textContent =
+        `Savollar: ${cfg.questionCount} ta • Vaqt: ${cfg.durationMinutes} daqiqa • Deadline: ${cfg.deadlineIso ? cfg.deadlineIso.replace('T', ' ') : 'Belgilanmagan'}`;
+
+      const timerBox = document.getElementById('activeTimerBox');
+      const body = document.getElementById('testDynamicBody');
+
+      // 1) Faol test urinishi davom etmoqda
+      if (state.activeAttempt && state.activeAttempt.phone === st.phone) {
+        timerBox.classList.remove('hidden');
+        timerBox.classList.add('flex');
+        updateCountdownDisplay();
+
+        const qs = state.activeAttempt.questions;
+        body.innerHTML = `
+          <div class="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">
+            ⚠️ Diqqat: Boshqa sahifaga yoki boshqa tabga o‘tsangiz, test avtomatik yakunlanadi. Javoblarni vaqt tugaguncha o‘zgartirishingiz mumkin.
+          </div>
+          <div class="space-y-5">
+            ${qs
+              .map((q, idx) => `
+                <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/40 space-y-3">
+                  <div class="text-xs font-bold text-indigo-600">Savol #${idx + 1} / ${qs.length}</div>
+                  <p class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(q.text)}</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${q.options
+                      .map((opt, oIdx) => {
+                        const letter = ['A', 'B', 'C', 'D'][oIdx] || String(oIdx + 1);
+                        const chosen = q.selectedOptionText === opt;
+                        return `
+                          <button
+                            type="button"
+                            onclick="selectAnswerOption('${q.id}', '${escapeJsAttr(opt)}')"
+                            class="ui-btn text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center gap-2.5 ${
+                              chosen
+                                ? 'bg-indigo-600 border-indigo-600 text-white font-bold shadow-xs'
+                                : 'bg-white border-slate-200 hover:border-indigo-300 text-slate-800'
+                            }"
+                          >
+                            <span class="w-6 h-6 rounded-lg ${
+                              chosen ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'
+                            } text-xs font-extrabold flex items-center justify-center shrink-0">
+                              ${letter}
+                            </span>
+                            <span class="flex-1">${escapeHtml(opt)}</span>
+                          </button>
+                        `;
+                      })
+                      .join('')}
+                  </div>
+                </div>
+              `)
+              .join('')}
+          </div>
+        `;
+        return;
+      }
+
+      timerBox.classList.add('hidden');
+      timerBox.classList.remove('flex');
+
+      // 2) Foydalanuvchi ushbu haftalik testni ishlab bo'lganmi?
+      const completedResult = state.lastCompletedAttempt && state.lastCompletedAttempt.phone === st.phone
+        ? state.lastCompletedAttempt
+        : getStudentWeeklyResult(st.phone, st.grade);
+
+      if (completedResult) {
+        const incorrectCount = completedResult.totalCount - completedResult.correctCount;
+        body.innerHTML = `
+          <div class="space-y-6">
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-5 space-y-2">
+              <h3 class="text-lg sm:text-xl font-extrabold text-emerald-950">
+                Tabriklaymiz! Testni yakunladingiz 🎉
+              </h3>
+              <p class="text-xs sm:text-sm text-emerald-900">
+                Qatnashganingiz uchun rahmat! Umumiy reyting (Shon-sharaf taxtasi) juma kuni soat 13:00 da e’lon qilinadi.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                <div class="text-xs text-slate-500 font-semibold">Natija</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-indigo-700 mt-0.5">${completedResult.percentage}%</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-center">
+                <div class="text-xs text-emerald-800 font-semibold">To‘g‘ri</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-0.5">${completedResult.correctCount}</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 text-center">
+                <div class="text-xs text-rose-800 font-semibold">Noto‘g‘ri</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-rose-700 mt-0.5">${incorrectCount}</div>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <h4 class="text-sm font-extrabold uppercase tracking-wider text-slate-500">Savollar tahlili</h4>
+              ${(completedResult.answersDetail || [])
+                .map((d) => `
+                  <div class="p-4 rounded-2xl border ${
+                    d.isCorrect ? 'bg-emerald-50/40 border-emerald-200' : 'bg-rose-50/40 border-rose-200'
+                  } space-y-1.5 text-xs sm:text-sm">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-slate-900">${d.number}. ${escapeHtml(d.text)}</span>
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
+                        d.isCorrect ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
+                      }">
+                        ${d.isCorrect ? 'To‘g‘ri' : 'Noto‘g‘ri'}
+                      </span>
+                    </div>
+                    <div class="text-slate-600">
+                      Sizning javobingiz: <strong>${escapeHtml(d.selectedOptionText)}</strong>
+                      ${!d.isCorrect ? ` • To‘g‘ri javob: <strong class="text-emerald-800">${escapeHtml(d.correctOptionText)}</strong>` : ''}
+                    </div>
+                  </div>
+                `)
+                .join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 3) Test boshlashga tayyor holat (1 marta ishlash huquqi)
+      const availablePool = (state.questionsByGrade[st.grade] || []).length;
+      body.innerHTML = `
+        <div class="text-center py-6 space-y-4 max-w-lg mx-auto">
+          <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-700 font-extrabold text-xl flex items-center justify-center mx-auto">
+            ${st.grade}
+          </div>
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">
+              ${escapeHtml(state.subjectName)} • ${st.grade}-sinf testi
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+              Testni haftasiga <strong>faqat 1 marta</strong> ishlash mumkin. Savollar va variantlar aralash chiqadi, vaqt tugaguncha javobni o‘zgartira olasiz. Sahifadan chiqish yoki tabni almashtirish testni darhol yakunlaydi.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onclick="startStudentTest()"
+            class="ui-btn px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold shadow-md"
+          >
+            Testni boshlash (${availablePool > 0 ? Math.min(cfg.questionCount, availablePool) : cfg.questionCount} ta savol)
+          </button>
+        </div>
+      `;
+    }
+
+    // ==================== NAVIGATSIYA & UMUMIY RENDER ====================
+    function renderNavigation() {
+      const ident = getCurrentIdentity();
+      const desktopNav = document.getElementById('desktopNav');
+      const mobileNav = document.getElementById('mobileNav');
+
+      if (ident.isAdmin) {
+        // Admin (@axmadjohn_x) uchun FAQAT Admin panel ko'rsatiladi
+        if (desktopNav) {
+          desktopNav.innerHTML = `
+            <span class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white">
+              Admin Panel (@axmadjohn_x)
+            </span>
+          `;
+        }
+        if (mobileNav) {
+          mobileNav.innerHTML = `
+            <div class="max-w-md mx-auto text-center py-2 text-xs font-extrabold text-indigo-700">
+              Admin Panel (@axmadjohn_x)
+            </div>
+          `;
+        }
+        return;
+      }
+
+      if (!ident.student) {
+        if (desktopNav) desktopNav.innerHTML = '';
+        if (mobileNav) mobileNav.innerHTML = '';
+        return;
+      }
+
+      const tabs = [
+        { id: 'test', label: 'Test' },
+        { id: 'board', label: 'Shon-sharaf taxtasi' },
+        { id: 'profile', label: 'Profil' },
+      ];
+
+      if (desktopNav) {
+        desktopNav.innerHTML = tabs
+          .map((t) => {
+            const active = state.studentActiveTab === t.id;
+            return `
+              <button
+                type="button"
+                onclick="selectStudentTab('${t.id}')"
+                class="ui-btn px-4 py-2 rounded-xl text-sm font-bold transition ${
+                  active ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'
+                }"
+              >
+                ${t.label}
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      if (mobileNav) {
+        mobileNav.innerHTML = `
+          <div class="max-w-md mx-auto grid grid-cols-3 gap-1.5">
+            ${tabs
+              .map((t) => {
+                const active = state.studentActiveTab === t.id;
+                return `
+                  <button
+                    type="button"
+                    onclick="selectStudentTab('${t.id}')"
+                    class="ui-btn py-2.5 px-2 rounded-xl text-xs font-bold truncate ${
+                      active ? 'bg-indigo-600 text-white' : 'text-slate-600 bg-slate-50'
+                    }"
+                  >
+                    ${t.label}
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        `;
+      }
+    }
+
+    function selectStudentTab(tabId) {
+      if (state.activeAttempt && tabId !== 'test') {
+        finishStudentTest('anti_cheat');
+        return;
+      }
+      state.studentActiveTab = tabId;
+      saveState();
+      render();
+    }
+
+    function render() {
+      const t = getTashkentNow();
+      document.getElementById('headerSubjectBadge').textContent = state.subjectName;
+      document.getElementById('tashkentClockSub').textContent = t.formatted;
+
+      const simBtn = document.getElementById('timeSimBtn');
+      if (simBtn) {
+        const simLabels = {
+          natural: '🕒 Vaqt: Tabiiy (UTC+5)',
+          fri_1300: '🕒 Sim: Juma 13:30',
+          fri_1500: '🕒 Sim: Juma 15:00',
+          mon_0000: '🕒 Sim: Dushanba 00:05',
+        };
+        simBtn.textContent = simLabels[state.timeSimMode] || simLabels.natural;
+      }
+
+      const ident = getCurrentIdentity();
+      document.getElementById('demoSessionSelect').value = state.currentSessionKey;
+      document.getElementById('sessionIdentityLabel').textContent = ident.isAdmin
+        ? '@axmadjohn_x'
+        : ident.handle;
+
+      renderNavigation();
+
+      const regSec = document.getElementById('registrationSection');
+      const testSec = document.getElementById('studentTestSection');
+      const boardSec = document.getElementById('leaderboardSection');
+      const profSec = document.getElementById('profileSection');
+      const admSec = document.getElementById('adminSection');
+
+      regSec.classList.add('hidden');
+      testSec.classList.add('hidden');
+      boardSec.classList.add('hidden');
+      profSec.classList.add('hidden');
+      admSec.classList.add('hidden');
+
+      if (ident.isAdmin) {
+        admSec.classList.remove('hidden');
+        document.getElementById('adminSubjectInput').value = state.subjectName;
+        document.getElementById('pollQuestionInput').value = state.poll.question;
+        document.getElementById('pollOptionsInput').value = (state.poll.options || []).join(', ');
+        renderAdminGradeConfigForm();
+        renderAdminQuestionsList();
+        renderAdminStudentsList();
+        renderAdminPollBox();
+        return;
+      }
+
+      if (!ident.student) {
+        regSec.classList.remove('hidden');
+        renderRegGradeButtons(Number(document.getElementById('regGradeValue').value) || 9);
+        return;
+      }
+
+      if (state.studentActiveTab === 'board') {
+        boardSec.classList.remove('hidden');
+        renderLeaderboardSection();
+      } else if (state.studentActiveTab === 'profile') {
+        profSec.classList.remove('hidden');
+        renderProfileSection();
+      } else {
+        testSec.classList.remove('hidden');
+        renderStudentTestSection();
+      }
+    }
+
+    // ==================== PYTHON BOT & BACKEND KODI ====================
+    const PYTHON_BOT_CODE = `import asyncio
+import os
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from aiogram import Bot, Dispatcher, F
+from aiogram.filters import CommandStart
+from aiogram.types import (
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    KeyboardButton,
+    Message,
+    ReplyKeyboardMarkup,
+    ReplyKeyboardRemove,
+    WebAppInfo,
+)
+
+BOT_TOKEN = os.getenv("BOT_TOKEN", "YOUR_BOT_TOKEN")
+WEBAPP_URL = os.getenv("WEBAPP_URL", "https://your-domain.example.com")
+ADMIN_USERNAME = "axmadjohn_x"
+TASHKENT_TZ = ZoneInfo("Asia/Tashkent")
+
+bot = Bot(token=BOT_TOKEN)
+dp = Dispatcher()
+
+# Xotira / Baza o'rniga (ishlab chiqarishda server.py / SQLite bilan ulanadi)
+USERS = {}          # tg_id -> {"phone": ..., "full_name": ..., "grade": ...}
+REG_STATE = {}      # tg_id -> step
+LATEST_POLL = {
+    "question": "Keyingi haftaning Fan haftaligi uchun qaysi fanni tanlaysiz?",
+    "options": ["Matematika", "Fizika", "Tarix", "Informatika"],
+    "votes": {},    # tg_id -> option_index
+}
+
+
+def webapp_keyboard(label: str = "Fan haftaligini ochish") -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text=label, web_app=WebAppInfo(url=WEBAPP_URL))]
+        ]
+    )
+
+
+@dp.message(CommandStart())
+async def cmd_start(message: Message):
+    user = message.from_user
+    if user and (user.username or "").lower() == ADMIN_USERNAME:
+        await message.answer(
+            "Admin (@axmadjohn_x) aniqlandi. Boshqaruv panelini oching:",
+            reply_markup=webapp_keyboard("Admin Panelni ochish"),
+        )
+        return
+
+    tg_id = user.id
+    if tg_id in USERS:
+        u = USERS[tg_id]
+        await message.answer(
+            f"Siz allaqachon ro'yxatdan o'tgansiz:\\n"
+            f"Ism-familiya: {u['full_name']}\\n"
+            f"Sinf: {u['grade']}-sinf\\n"
+            f"Telefon: {u['phone']}",
+            reply_markup=webapp_keyboard("Platformaga kirish"),
+        )
+        return
+
+    REG_STATE[tg_id] = {"step": "phone"}
+    contact_kb = ReplyKeyboardMarkup(
+        keyboard=[[KeyboardButton(text="Raqamni ulash", request_contact=True)]],
+        resize_keyboard=True,
+        one_time_keyboard=True,
+    )
+    await message.answer(
+        "Ro'yxatdan o'tish uchun telefon raqamingizni ulashing:",
+        reply_markup=contact_kb,
+    )
+
+
+@dp.message(F.contact)
+async def handle_contact(message: Message):
+    tg_id = message.from_user.id
+    if not message.contact:
+        return
+    phone = message.contact.phone_number
+    REG_STATE[tg_id] = {"step": "full_name", "phone": phone}
+    await message.answer(
+        "Ism familiyani TO'LIQ va TO'G'RI kiriting (masalan: Azizbek Karimov):",
+        reply_markup=ReplyKeyboardRemove(),
+    )
+
+
+@dp.message(F.text)
+async def handle_text(message: Message):
+    tg_id = message.from_user.id
+    st = REG_STATE.get(tg_id)
+    if not st:
+        return
+
+    if st["step"] == "full_name":
+        full_name = message.text.strip()
+        if len(full_name) < 4:
+            await message.answer("Iltimos, ISM familiyani TO'LIQ kiriting.")
+            return
+        st["full_name"] = full_name
+        st["step"] = "grade"
+        grade_kb = ReplyKeyboardMarkup(
+            keyboard=[
+                [KeyboardButton(text="7"), KeyboardButton(text="8"), KeyboardButton(text="9")],
+                [KeyboardButton(text="10"), KeyboardButton(text="11")],
+            ],
+            resize_keyboard=True,
+            one_time_keyboard=True,
+        )
+        await message.answer("Sinfingizni tanlang (7, 8, 9, 10 yoki 11):", reply_markup=grade_kb)
+
+    elif st["step"] == "grade":
+        txt = message.text.strip().replace("-sinf", "")
+        if txt not in {"7", "8", "9", "10", "11"}:
+            await message.answer("Faqat 7, 8, 9, 10 yoki 11 sinfni tanlang.")
+            return
+        USERS[tg_id] = {
+            "phone": st["phone"],
+            "full_name": st["full_name"],
+            "grade": int(txt),
+        }
+        REG_STATE.pop(tg_id, None)
+        await message.answer(
+            "Ro'yxatdan o'tish yakunlandi! Ma'lumotlaringiz saqlandi.",
+            reply_markup=ReplyKeyboardRemove(),
+        )
+        await message.answer(
+            "Endi Web App orqali testda qatnashishingiz mumkin:",
+            reply_markup=webapp_keyboard("Fan haftaligini ochish"),
+        )
+
+
+async def send_friday_1500_poll():
+    # Har juma soat 15:00 (Asia/Tashkent) da barcha ro'yxatdan o'tganlarga anonim ovoz yuboradi
+    opts = LATEST_POLL["options"]
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text=opt, callback_data=f"anonvote:{i}")]
+            for i, opt in enumerate(opts)
+        ]
+    )
+    for tg_id in list(USERS.keys()):
+        try:
+            await bot.send_message(tg_id, LATEST_POLL["question"], reply_markup=kb)
+        except Exception:
+            pass
+
+
+@dp.callback_query(F.data.startswith("anonvote:"))
+async def handle_anon_vote(callback):
+    tg_id = callback.from_user.id
+    idx = int(callback.data.split(":")[1])
+    LATEST_POLL["votes"][tg_id] = idx
+    await callback.answer("Anonim ovozingiz qabul qilindi!", show_alert=False)
+
+
+async def scheduler_loop():
+    last_sent_minute = None
+    while True:
+        now = datetime.now(TASHKENT_TZ)
+        key = now.strftime("%Y-%m-%d %H:%M")
+        # Juma (weekday == 4) soat 15:00
+        if now.weekday() == 4 and now.hour == 15 and now.minute == 0 and last_sent_minute != key:
+            last_sent_minute = key
+            await send_friday_1500_poll()
+        await asyncio.sleep(15)
+
+
+async def main():
+    asyncio.create_task(scheduler_loop())
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+`;
+
+    const PYTHON_SERVER_CODE = `import sqlite3
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+
+TASHKENT_TZ = ZoneInfo("Asia/Tashkent")
+ADMIN_USERNAME = "axmadjohn_x"
+
+app = FastAPI(title="Fan haftaligi Unified Backend")
+conn = sqlite3.connect("fan_haftaligi.db", check_same_thread=False)
+conn.row_factory = sqlite3.Row
+
+conn.execute("""
+CREATE TABLE IF NOT EXISTS students (
+    phone TEXT PRIMARY KEY,
+    full_name TEXT NOT NULL,
+    grade INTEGER NOT NULL CHECK(grade IN (7, 8, 9, 10, 11)),
+    champions_count INTEGER NOT NULL DEFAULT 0
+)
+""")
+
+conn.execute("""
+CREATE TABLE IF NOT EXISTS weekly_results (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    week_number INTEGER NOT NULL,
+    subject_name TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    full_name TEXT NOT NULL,
+    grade INTEGER NOT NULL CHECK(grade IN (7, 8, 9, 10, 11)),
+    percentage INTEGER NOT NULL,
+    duration_sec INTEGER NOT NULL,
+    submitted_at INTEGER NOT NULL,
+    UNIQUE(week_number, phone)
+)
+""")
+conn.commit()
+
+
+class SubmissionIn(BaseModel):
+    week_number: int
+    subject_name: str
+    phone: str
+    full_name: str
+    grade: int
+    percentage: int
+    duration_sec: int
+    submitted_at: int
+
+
+def is_leaderboard_open() -> bool:
+    now = datetime.now(TASHKENT_TZ)
+    mins = now.hour * 60 + now.minute
+    if now.weekday() == 4:       # Juma 13:00 dan boshlab
+        return mins >= 13 * 60
+    if now.weekday() in (5, 6):  # Shanba, Yakshanba (Dushanba 00:00 gacha)
+        return True
+    return False
+
+
+@app.post("/api/submit")
+def submit_result(data: SubmissionIn):
+    try:
+        conn.execute("""
+        INSERT OR IGNORE INTO weekly_results
+        (week_number, subject_name, phone, full_name, grade, percentage, duration_sec, submitted_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            data.week_number,
+            data.subject_name,
+            data.phone,
+            data.full_name,
+            data.grade,
+            data.percentage,
+            data.duration_sec,
+            data.submitted_at,
+        ))
+        conn.commit()
+        return {"ok": True}
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/api/leaderboard/{week_number}/{grade}")
+def get_leaderboard(week_number: int, grade: int):
+    if grade not in (7, 8, 9, 10, 11):
+        raise HTTPException(status_code=400, detail="Invalid grade")
+    if not is_leaderboard_open():
+        return {"open": False, "message": "Natijalar juma kuni e'lon qilinadi.", "items": []}
+
+    rows = conn.execute("""
+        SELECT phone, full_name, grade, percentage, duration_sec, submitted_at
+        FROM weekly_results
+        WHERE week_number = ? AND grade = ?
+        ORDER BY percentage DESC, duration_sec ASC, submitted_at ASC
+    """, (week_number, grade)).fetchall()
+
+    items = [dict(r) for r in rows]
+    champion_eligible = len(items) > 0 and items[0]["percentage"] >= 80
+    return {
+        "open": True,
+        "champion_achieved": champion_eligible,
+        "champion_message": (
+            None if champion_eligible
+            else "Afsuski, chempion bo'lish talablari bajarilmadi"
+        ),
+        "items": items,
+    }
+`;
+
+    function openBackendModal() {
+      const modal = document.getElementById('backendModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      switchCodeTab(activeCodeTab);
+    }
+
+    function closeBackendModal() {
+      const modal = document.getElementById('backendModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchCodeTab(tab) {
+      activeCodeTab = tab;
+      const pre = document.getElementById('pythonCodeBlock');
+      const tabBot = document.getElementById('codeTabBot');
+      const tabServer = document.getElementById('codeTabServer');
+
+      if (tab === 'bot') {
+        pre.textContent = PYTHON_BOT_CODE;
+        tabBot.className = 'px-3.5 py-2 rounded-t-xl text-xs font-bold bg-slate-900 text-white';
+        tabServer.className = 'px-3.5 py-2 rounded-t-xl text-xs font-bold text-slate-600 hover:bg-slate-200/60';
+      } else {
+        pre.textContent = PYTHON_SERVER_CODE;
+        tabServer.className = 'px-3.5 py-2 rounded-t-xl text-xs font-bold bg-slate-900 text-white';
+        tabBot.className = 'px-3.5 py-2 rounded-t-xl text-xs font-bold text-slate-600 hover:bg-slate-200/60';
+      }
+    }
+
+    function copyPythonCode() {
+      const text = activeCodeTab === 'bot' ? PYTHON_BOT_CODE : PYTHON_SERVER_CODE;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Python kodi buferga nusxalandi', 'success');
+      } catch (e) {
+        showToast('Nusxalashda xatolik yuz berdi.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ==================== XAVFSIZ MATN YORDAMCHILARI ====================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function escapeJsAttr(str) {
+      return String(str)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;');
+    }
+
+    // Sahifa ochilganda soatni yangilab turish va render qilish
+    setInterval(() => {
+      const t = getTashkentNow();
+      const clockEl = document.getElementById('tashkentClockSub');
+      if (clockEl) clockEl.textContent = t.formatted;
+    }, 1000);
+
+    if (state.activeAttempt) {
+      startCountdownLoop();
+    }
+
+    render();
+  </script>
+</body>
+</html> 
